@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#29273e"><title>드론 프레임 설계 뷰어 · R11.17</title>
+<link rel="preload" as="font" type="font/woff2" href="SUIT-Variable.woff2" crossorigin>
+<link rel="stylesheet" href="inspector.css?v=1121">
+<script src="viewer.js?v=1121" defer></script>
+</head>
+<body>
+<a href="#inspector" class="skip">설정으로 건너뛰기</a>
+<svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="frameIcon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="sensorIcon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="3"/><path d="M7 7l2-3h6l2 3"/><circle cx="12" cy="13" r="3.6"/></symbol>
+  <symbol id="powerIcon" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+</svg>
+<header><h1>드론 프레임 설계 뷰어 <b>R11.17</b></h1><a id="archive" hidden download></a></header>
+<main>
+<section id="stage" aria-label="설계 뷰어">
+  <nav id="modes" aria-label="보기"><button data-mode="new" aria-pressed="true">조립안</button><button data-mode="case">라이다 보호대</button><button data-mode="bay">PC 장착부</button><button data-mode="lower">하판 도면</button><button id="middlePlan" data-mode="middle">중간판 도면</button><button data-mode="upper">상판 도면</button><button data-mode="old">A608 원본</button></nav>
+  <div id="viewport"><div id="drawing"></div><div id="status" role="status">설계 파일 불러오는 중…</div></div>
+  <footer><span id="tag"></span><span id="tip"></span><div id="views"><button id="nose">카메라 확대</button><button id="iso">사선</button><button id="top">위</button><button id="side">측면</button></div></footer>
+</section>
+<div id="splitter" role="separator" aria-label="설정 패널 너비" aria-controls="inspector" aria-orientation="vertical" tabindex="0"></div>
+<aside id="inspector" aria-label="기체 설정" tabindex="-1">
+<div id="casePanel" hidden>
+  <div class="intro"><h2>라이다 아치형 보호대</h2><a href="https://rlaglo.github.io/URL_drone_model_SUTD/?v=20261202-2&amp;model=350-lidar-nuc" target="_blank" rel="noopener">기체 CAD ↗</a></div>
+  <div class="segment" id="caseModes" role="group" aria-label="라이다 아치형 보호대 보기"><button data-detail="shell">보호대만</button><button data-detail="mounted">센서 결합</button><button data-detail="seat">체결면</button></div>
+  <section><h3>MID-360 장착 치수</h3><p>기체 CAD의 아치는 바닥판 네 귀퉁이에서 바로 올라옵니다.</p>
+    <dl id="measurements"></dl><p class="risk">MID 쪽 Ø2.9 홀은 M3 통과를 보장하지 않습니다. 가공 전 홀과 나사산을 확인하세요.</p></section>
+  <section><div class="row"><h3>라이다 카본 보호대</h3><a href="https://ko.aliexpress.com/item/1005011836760327.html" target="_blank" rel="noopener">판매 페이지 ↗</a></div>
+    <div class="gallery"><a href="ali-carbon.webp" target="_blank" rel="noopener"><img src="ali-carbon.webp" width="2896" height="2896" loading="lazy" alt="지주 네 개와 상단 링이 있는 카본 보호대"><span>카본형 사진 확대</span></a><a href="ali-assembled.webp" target="_blank" rel="noopener"><img src="ali-assembled.webp" width="751" height="751" loading="lazy" alt="바닥에서 아치가 올라오는 판매 제품"><span>아치형 사진 확대</span></a></div>
+    <p>카본형은 지주 4개가 상단 링을 받칩니다. 홀 간격과 링 높이가 미확인이라 조립안에서 제외했습니다.</p>
+    <p>판매처 아치형도 <a href="ali-arch.webp" target="_blank" rel="noopener">바닥판과 고정부</a>가 기체 CAD와 다릅니다. 두 판매품 모두 PCD 78로 가공하지 마세요.</p></section>
+  <p class="caption"><a href="https://rlaglo.github.io/URL_drone_model_SUTD/assets/350_lidar_NUC.glb">기체 원본 GLB</a>의 보호대 삼각형 8,916개와 센서 위치를 유지했습니다. <a href="https://app.notion.com/p/3fb734148cce81b0a303fdce78d9aaca#3762b97cbd2b46919e9bc264f51abea3">구매 기록 ↗</a></p>
+  <button id="backCase" class="action">조립안으로 돌아가기</button>
+</div>
+<div id="legacyPanel" hidden><h2>A608 원본</h2><p>변경 전 조립체입니다. 빨간 지주 세 곳에서 A608과 간섭합니다. MID-360 보호대는 ‘라이다 보호대’에서 확인하세요.</p></div>
+<div id="work" hidden>
+  <div id="pinned">
+    <div id="tabs" role="tablist" aria-label="설계 도구">
+      <button role="tab" id="setupTab" aria-controls="plates" data-pane="setup">기체 구성</button>
+      <button role="tab" id="checksTab" aria-controls="checks" data-pane="checks">검토 <span id="issueCount" hidden></span></button>
+      <button role="tab" id="orderTab" aria-controls="order" data-pane="order">구매 수량</button>
+    </div>
+    <div class="intro"><h2 id="heading"></h2><output id="mass"></output></div>
+  </div>
+  <div id="plates" role="tabpanel" aria-labelledby="setupTab">
+    <button id="toAssembly" class="text" hidden>조립안으로 돌아가기</button>
+    <section class="panel" id="framePanel">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#frameIcon"/></svg>프레임</h2>
+        <div id="frames" class="segment" role="group" aria-label="기체 구조"><button data-count="2">2판 공용</button><button data-count="3">3판 분리</button></div>
+      </div>
+      <nav id="stack" aria-label="판별 설정 바로가기"></nav>
+      <section id="baseControl"><div class="row"><h3 id="baseLabel">하판</h3><button class="text" data-plan="lower">하판 도면 ↗</button></div>
+        <div id="base" class="profiles" role="group" aria-labelledby="baseLabel"></div>
+        <div class="row" id="landingHead"><h3 id="landingLabel">랜딩기어</h3><button class="text" id="under">하부 확대</button></div>
+        <div class="products" id="landing" role="group" aria-labelledby="landingLabel" aria-describedby="landingRule"></div>
+        <p class="caption" id="landingRule">두 기어 모두 배선 홈 하판의 80 × 64 mm 홀 4개를 씁니다.</p>
+        <p id="landingHint" aria-live="polite"></p>
+      </section>
+      <section id="midControls"><div class="row"><h3>중간판</h3><button class="text" data-plan="middle">중간판 도면 ↗</button></div>
+        <div class="profiles" id="variant" role="group" aria-label="중간판 후면 가공" aria-describedby="rearNote"></div>
+        <p class="caption" id="rearNote" aria-live="polite"></p></section>
+      <section id="roofControl"><div class="row"><h3 id="roofLabel">상판</h3><button class="text" data-plan="upper">상판 도면 ↗</button></div>
+        <div id="roof" class="profiles" role="group" aria-labelledby="roofLabel"></div></section>
+    </section>
+    <section class="panel" id="sensorPanel">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#sensorIcon"/></svg>센서</h2><button class="text" id="compareCase">보호대 사진 대조 ↗</button></div>
+      <section id="lidarChoice"><h3>MID-360 장착 방식</h3><div class="products" id="lidar" role="group" aria-label="라이다 장착 방식"></div>
+        <div id="riserRow"><h4>경사대 높이</h4><div class="options" id="riser" role="group" aria-label="경사대 높이"></div></div>
+        <label id="uwbRow" hidden>④ UWB 안테나 450 mm <select id="uwb"><option value="">없음</option><option value="a">A 일자 막대 (라이다 대신)</option><option value="b">B 프롭가드 테두리</option><option value="c">C 대각 모터 연장</option></select></label><p class="caption" id="uwbNote" hidden></p>
+        <label id="radioRow" hidden><input id="radio" type="checkbox" checked> ⑤ 무선·배선 (④ 구성, 라이다 없음)</label><p class="caption" id="radioNote" hidden></p></section>
+      <section><div class="row"><h3>카메라</h3><span class="caption">수평 0° 고정</span></div>
+        <div class="products" id="cam" role="group" aria-label="카메라"></div></section>
+    </section>
+    <section class="panel" id="powerPanel">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#powerIcon"/></svg>전장 및 구동계</h2></div>
+      <section id="boardControls"><h3>온보드 PC</h3><div class="products" id="pc" role="group" aria-label="온보드 PC"></div>
+        <label id="dmRow"><input type="checkbox" id="showModule" checked> Orin NX와 XHG325 조립 가정 표시</label></section>
+      <section id="fixed"><div class="row"><h3>기본 구성품</h3><span class="caption">1차 구매안 기준</span></div>
+        <dl><div><dt>모터</dt><dd>T-Motor F90 1300KV × 4</dd></div><div><dt>프롭</dt><dd>HQProp Cine8 8×4.5 × 4</dd></div><div><dt>FC</dt><dd><img src="parts/fc.webp" width="54" height="35" alt=""> MicoAir NxtPX4v2</dd></div><div><dt>ESC</dt><dd>T-Motor F55 Pro V2 AM32</dd></div><div><dt>배터리</dt><dd><img src="parts/pack.webp" width="54" height="35" alt=""> 6S 4200 mAh</dd></div></dl>
+        <label><input id="guards" type="checkbox"> 모터·프롭 가드 장착 <img src="parts/guards.webp" width="62" height="41" alt=""></label><p class="caption">구매 모델과 원본 CAD의 외형은 다를 수 있습니다.</p></section>
+    </section>
+    <section id="visibility"><h3>화면 표시</h3>
+      <div class="field"><label for="explode">분해 보기</label><div class="row"><input type="range" id="explode" value="0" min="0" max="100"><output id="explVal">0%</output></div></div>
+      <div class="choices" id="bodyOptions"><label><input type="checkbox" id="rays" checked> 시야 경계</label><label><input type="checkbox" id="rotors" checked> 회전 영역</label><label><input type="checkbox" id="battery" checked> 배터리</label></div>
+      <div class="choices"><label><input id="tray" type="checkbox" checked> PC 체결부</label><label id="toolsRow"><input id="tools" type="checkbox"> 공구 진입 방향</label></div>
+      <p class="caption">표시 여부는 이륙중량과 구매 수량에 영향을 주지 않습니다.</p>
+    </section>
+  </div>
+  <div id="plan" hidden><h2 id="title"></h2><p id="stats"></p>
+    <div id="railTest" hidden><div class="segment"><button id="longRail">세로 레일</button><button id="shortRail">가로 레일</button></div><div class="row"><label for="pitchTest">체결 간격 미리보기</label><output id="pitchValue"></output></div><input id="pitchTest" type="range" min="20" max="76" value="60" step="0.5"><p id="railHelp"></p></div>
+    <p id="reason" aria-live="polite"></p><div id="features"></div><div id="links"></div>
+  </div>
+  <div id="checks" role="tabpanel" aria-labelledby="checksTab" hidden>
+    <div id="triage" aria-live="polite"></div>
+    <section class="panel">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#frameIcon"/></svg>프레임</h2></div>
+      <section id="ground"><div class="row"><h3 id="gearTitle">랜딩기어</h3><a id="gearSource" target="_blank" rel="noopener">원본 CAD ↗</a></div>
+        <table><thead><tr><th>형식</th><th>높이</th><th>지상 여유</th><th>프롭 측면</th><th>프롭 상하</th></tr></thead><tbody id="gearComparison"></tbody></table>
+        <p class="caption">프롭 측면은 회전 높이에서 원판 가장자리까지, 상하는 원판과 겹치는 부분의 수직 간격입니다. 정지 상태의 CAD 기준입니다.</p>
+        <p id="gearDetails"></p><p id="gearRisk"></p>
+        <p class="caption">단위 mm. 높이는 하판 밑면부터 지면까지, 지상 여유는 원본 6S 팩 밑면부터 지면까지입니다. 실물 배터리, 스트랩·패드와 착륙 하중은 미검증입니다.</p></section>
+      <details id="weights"><summary>판 배치와 높이 비교</summary><p id="plateNote"></p><div id="comparison"></div><p id="difference"></p><p id="compareNote"></p><p>높이는 하판 바닥부터 상판 윗면까지입니다.</p></details>
+      <details id="stiff"><summary>중간판 굽힘 강성 비교</summary><p id="flexNote"></p><div id="flexTable"></div><p>3T, 지주 8점 고정. 각 PC의 4홀에 총 1 N. 테두리 유지 = 1. 0/90 직조 가정. 범위는 지지·적층·하중·메시 변화에 따른 값입니다. 충격 내구성은 미검증입니다.</p><a href="flex.json?v=1121" download>해석 조건과 결과 ↓</a></details>
+      <details id="spec"><summary>암 진동과 가드</summary><p id="guardNote"></p><div id="modesTable"></div><p id="arm"></p><p>외팔보 가정. E 50 GPa. 암 자체 질량, 구멍, 체결 유연성은 제외한 계산값입니다. 실측 공진이 아닙니다.</p></details>
+      <details><summary>가공 공차</summary><p>2판은 4/4T, 3판은 4/3/3T입니다. 홀 지름 −0.05, 중심 상대오차 0.10 mm 가정 시 M3 Ø3.4 한쪽 여유는 0.075 mm입니다.</p></details>
+    </section>
+    <section class="panel" id="sensorReport">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#sensorIcon"/></svg>센서</h2></div>
+      <section id="sensors"><h3>프롭과 시야 경계</h3><dl id="optical"></dl></section>
+      <section id="lidarDetails"><h3>라이다 체결과 가림각</h3><p id="lidarNote"></p><p id="sight"></p></section>
+      <section id="protection"><h3>카메라</h3><p id="camNote"></p>
+        <div id="camData"><p id="camDetails"></p><a id="camLink" target="_blank" rel="noopener">카메라 외형 출처 ↗</a></div></section>
+      <details><summary>시야와 방열 기준</summary><p>광학 중심은 전면에서 3 mm 뒤, 외형 중앙 높이로 가정. Ø208.2 회전 원판 상단을 0.25° 간격으로 검사합니다. 여유 목표 5 mm. 가드와 케이블 가림, 중앙 충돌 보호는 제외합니다.</p><p><a href="https://arxiv.org/pdf/2410.14203#page=8">EPIC 40°</a> · <a href="https://arxiv.org/pdf/2512.23972#page=7">SHIELD 30°</a> · <a href="https://arxiv.org/pdf/2508.14554#page=3">EAROL 하부 20°</a></p><p><a href="https://terra-1-g.djicdn.com/851d20f7b9f64838a34cd02351370894/Livox/Livox_Mid-360_User_Manual_EN.pdf#page=11">Livox 설치 지침</a> · 주위 10 mm 이상, 두께 3 mm 이상, 공기 노출 10,000 mm² 이상 금속 방열판 권장. 카본만으로는 충족되지 않습니다.</p><a href="https://www.iflight.com/product/titan-x3">iFlight 측판</a> · <a href="https://geprc.com/product/gep-vapor-x-o4-pro-frame/">GEPRC 전방 턱</a></details>
+    </section>
+    <section class="panel">
+      <div class="panelHead"><h2><svg aria-hidden="true"><use href="#powerIcon"/></svg>전장 및 구동계</h2></div>
+      <section><div class="row"><h3 id="pcTitle">PC 장착</h3><span id="mountType"></span></div><div id="result" role="status"></div><dl id="gap"></dl>
+        <p id="mountNote"></p><p id="accessNote"></p><p id="fitNote"></p><p id="air"></p></section>
+      <section id="access"><h3 id="accessTitle"></h3><div id="accessTable"></div><p id="accessBasis"></p><a href="access.json?v=1121" download>접근 검사 데이터 ↓</a></section>
+      <details id="poseResults"><summary>장착 방향별 간섭</summary><div id="poses"></div><p id="testNote"></p><p id="coverage"></p><p>기체 +Y 전방. 반전은 Y축 기준. 판정 한계 0.0001 mm³. 지지대 접촉면 0.05 mm 제외. PC 내부, 배선, 열, 진동은 미검증입니다.</p></details>
+      <details><summary>이륙중량 추정 기준</summary><p id="weightBasis"></p><div class="links" id="weightSources"></div></details>
+      <details id="sources"><summary>체결 좌표와 CAD 출처</summary><p id="pcNote"></p><p id="xy"></p><p id="legacy"></p><a id="pcLink" target="_blank" rel="noopener">PC 원본 ↗</a> <a id="kitLink" target="_blank" rel="noopener">XHG325 STEP ↗</a><p id="pcDetails"></p><p id="fcNote"></p></details>
+    </section>
+  </div>
+  <div id="order" role="tabpanel" aria-labelledby="orderTab" hidden>
+    <div class="row"><h2>구매 수량</h2><div class="segment" id="orderScope"><button data-scope="one">이 구성</button><button data-scope="pair">시제품 2판 + 3판</button></div></div>
+    <p id="orderTitle"></p>
+    <div class="costSummary"><div class="row"><span>단가 확인분 추가 비용</span><output id="extraCost"></output></div><p id="unknownCost"></p></div>
+    <section id="quote"><h3>가공 견적 · 시제품 2판·3판 각 1세트</h3><div id="quoteTable"></div><p class="caption" id="quoteNote"></p></section>
+    <section><div class="row"><h3>부품 목록</h3><label class="toggle"><input type="checkbox" id="shortOnly" checked> 부족·미정만 <span id="shortCount"></span></label></div>
+      <p class="caption" id="orderBasis"></p><div id="bom"></div></section>
+    <section id="bolts"><h3>M3 볼트 길이 · 체결부별</h3><div id="boltTable"></div>
+      <p class="caption">관통 두께는 CAD 값입니다. 암나사는 물림 4.5 mm(1.5d) 이상, 록너트는 4 mm에 1 mm 이상 돌출을 기준으로 구매안 길이(6·8·10·12·15·20) 중 가장 짧은 것을 고릅니다. 주황 행은 암나사 깊이나 두께를 확인해야 합니다.</p></section>
+  </div>
+  <div id="fabrication"><div class="links"><a id="coords" download>체결 좌표 CSV ↓</a><a href="https://rlaglo.github.io/URL_drone_model_SUTD/?v=20261202-2&amp;model=350-lidar-nuc" target="_blank" rel="noopener">기체 원본 ↗</a></div>
+    <p>내려받는 도면은 카본판 전용입니다. 랜딩기어와 연결부는 포함되지 않습니다. 공차와 센서 방열판은 발주 전에 확인하세요.</p></div>
+</div>
+</aside></main>
+</body></html>
